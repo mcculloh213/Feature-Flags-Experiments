@@ -1,5 +1,15 @@
 # Feature Flags & Experiments Microservice
 
+## Datbase Migration & Seeding
+
+Migration is handled automatically by Flyway. Database is seeded on startup under profiles `dev` and `docker`.
+
+To check that the data was properly seeded when using Docker, run:
+
+```bash
+docker exec -it ffk-db-1 psql -U user_springboot -d ffk -c "select flag_key, enabled, default_variant from flags;"
+```
+
 ## Generating RSA Keys:
 
 ```bash
