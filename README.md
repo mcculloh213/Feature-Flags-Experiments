@@ -43,3 +43,31 @@ curl http://localhost:8080/actuator/health
 # Authenticated endpoint
 curl -H "Authorization: Bearer $JWT" http://localhost:8080/flags/your-flag
 ```
+
+## cURL Testing Endpoints
+
+```bash
+# Create
+curl -X POST http://localhost:8080/flags \
+  -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
+  -d '{
+    "key":"prod-feature-a",
+    "enabled": true,
+    "defaultVariant": "off",
+    "salt":"v1",
+    "variants":[{"name":"on","weight":50},{"name":"off","weight":50}],
+    "rules":[{"id":"r1","when":{"allOf":[
+      {"attr":"user.country","op":"in","value":["US","CA"]},
+      {"attr":"attributes.tier","op":"equals","value":"beta"}
+    ]},"rollout":{"percent":25},"variantWeights":[{"name":"on","weight":100}]}],
+    "tags":["demo","seed"]
+  }'
+
+# Get
+curl -H "Authorization: Bearer $JWT" http://localhost:8080/flags/prod-feature-a
+
+# Patch (toggle enabled)
+curl -X PATCH http://localhost:8080/flags/prod-feature-a \
+  -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
+  -d '{"enabled": false}'
+```
